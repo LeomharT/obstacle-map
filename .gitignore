@@ -23,3 +23,6 @@ dist-ssr
 *.sln
 *.sw?
 *.pgm
+*.dzi
+
+public/map_files
