@@ -1,11 +1,17 @@
 import type { FolderApi } from 'tweakpane';
 import type Experience from '.';
 import pathData from '../assets/json/jiaoyegongyuan091101.path.json' with { type: 'json' };
+import { obstacles_blocked } from '../data/obstacles';
+import { decodeObstacles } from './utils/decode';
 import { worldToPixel } from './utils/map';
 
 const ROBOT_HEADING_PATH =
   'M21.9096 12.9548L4.58551 21.0865C4.48679 21.1232 4.37961 21.1308 4.27671 21.1083C4.17382 21.0859 4.07954 21.0343 4.00507 20.9599C3.9306 20.8854 3.87907 20.7911 3.85662 20.6882C3.83417 20.5853 3.84173 20.4782 3.8784 20.3794L6.35328 12.9548L3.8784 5.53019C3.84173 5.43147 3.83417 5.32429 3.85662 5.2214C3.87907 5.1185 3.9306 5.02422 4.00507 4.94975C4.07954 4.87528 4.17382 4.82376 4.27671 4.8013C4.37961 4.77885 4.48679 4.78641 4.58551 4.82308L21.9096 12.9548Z';
 const headingPath = new Path2D(ROBOT_HEADING_PATH);
+
+const data = obstacles_blocked.msg.data;
+
+const point_blocked = await decodeObstacles(data, obstacles_blocked.msg.count);
 
 export default class RobotMapLayer {
   constructor(exp: Experience) {
@@ -241,14 +247,50 @@ export default class RobotMapLayer {
     this.ctx.restore();
   }
 
+  private _drawObstaclesBlock() {
+    const scale = this._exp.transform.scale * this._exp.sizes.pixelRatio;
+
+    const col0 = 0;
+    const row0 = 0;
+    const { width, height } = this._exp.mapMeta;
+
+    this.ctx.save();
+    this.ctx.fillStyle = 'rgba(36, 212, 228, 0.25)';
+
+    this.ctx.transform(
+      scale,
+      0,
+      0,
+      scale,
+      this._exp.transform.x * this._exp.sizes.pixelRatio,
+      this._exp.transform.y * this._exp.sizes.pixelRatio,
+    );
+
+    for (const cell of point_blocked) {
+      const col = cell % width;
+      const row = Math.floor(cell / width);
+      const x = col0 + col;
+      const y = height - 1 - (row0 + row);
+      if (x < 0 || x >= width || y < 0 || y >= height) continue;
+      this.ctx.fillRect(x, y, 1, 1);
+    }
+
+    this.ctx.restore();
+  }
+
   public render = () => {
     // Clean last frame
     this._clean();
+
     // Draw trajectory
     this._drawTrajectory();
+
     // Draw trajectory start\end point
     this._drawAnchor(this._anchor.start.x, this._anchor.start.y, 'oklch(69.6% 0.17 162.48)');
     this._drawAnchor(this._anchor.end.x, this._anchor.end.y, 'oklch(70.5% 0.213 47.604)');
+
+    // Draw obstacles layer
+    this._drawObstaclesBlock();
 
     // Draw robot
     this._drawRobot(this.robot.x, this.robot.y, this.robot.yaw);
