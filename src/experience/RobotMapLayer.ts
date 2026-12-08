@@ -216,9 +216,9 @@ export default class RobotMapLayer {
   private _drawAnchor(x: number, y: number, color: string) {
     const scale = this._exp.transform.scale * this._exp.sizes.pixelRatio;
 
-    const anchorWidth = 5 / scale;
-    const anchorRadius = 20 / scale;
-    const anchorRadius2 = 15 / scale;
+    const anchorWidth = 3 / this._exp.transform.scale;
+    const anchorRadius = 15 / this._exp.transform.scale;
+    const anchorRadius2 = 10 / this._exp.transform.scale;
 
     this.ctx.save();
 
@@ -286,7 +286,7 @@ export default class RobotMapLayer {
     this._drawTrajectory();
 
     // Draw obstacles layer
-    this._drawObstaclesBlock();
+    // this._drawObstaclesBlock();
 
     // Draw trajectory start\end point
     this._drawAnchor(this._anchor.start.x, this._anchor.start.y, 'oklch(69.6% 0.17 162.48)');
