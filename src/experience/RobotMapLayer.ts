@@ -217,8 +217,8 @@ export default class RobotMapLayer {
     const scale = this._exp.transform.scale * this._exp.sizes.pixelRatio;
 
     const anchorWidth = 3 / this._exp.transform.scale;
-    const anchorRadius = 15 / this._exp.transform.scale;
-    const anchorRadius2 = 10 / this._exp.transform.scale;
+    const anchorRadius = 10 / this._exp.transform.scale;
+    const anchorRadius2 = 8 / this._exp.transform.scale;
 
     this.ctx.save();
 
