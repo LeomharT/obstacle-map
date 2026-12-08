@@ -96,6 +96,23 @@ export default class Experience {
       this.resize();
     });
 
+    viewer.addHandler('tile-invalidated', async (e) => {
+      const ctx: CanvasRenderingContext2D = await e.getData('context2d');
+      const canvas = ctx.canvas;
+
+      const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
+
+      for (let i = 0; i < image.data.length; i += 4) {
+        // Unknow block color
+        if (image.data[i] === 205) {
+          image.data[i + 3] = 0;
+        }
+      }
+
+      ctx.putImageData(image, 0, 0);
+      await e.setData(ctx, 'context2d');
+    });
+
     viewer.canvas.addEventListener(
       'wheel',
       (e) => {
