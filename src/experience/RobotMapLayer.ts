@@ -210,6 +210,10 @@ export default class RobotMapLayer {
   private _drawAnchor(x: number, y: number, color: string) {
     const scale = this._exp.transform.scale * this._exp.sizes.pixelRatio;
 
+    const anchorWidth = 5 / scale;
+    const anchorRadius = 20 / scale;
+    const anchorRadius2 = 15 / scale;
+
     this.ctx.save();
 
     this.ctx.setTransform(
@@ -222,16 +226,16 @@ export default class RobotMapLayer {
     );
 
     this.ctx.fillStyle = 'white';
-    this.ctx.lineWidth = 5 / scale;
+    this.ctx.lineWidth = anchorWidth;
 
     this.ctx.beginPath();
-    this.ctx.arc(x, y, 20 / scale, 0, Math.PI * 2);
+    this.ctx.arc(x, y, anchorRadius, 0, Math.PI * 2);
     this.ctx.fill();
 
     this.ctx.beginPath();
     this.ctx.strokeStyle = color;
 
-    this.ctx.arc(x, y, 15 / scale, 0, Math.PI * 2);
+    this.ctx.arc(x, y, anchorRadius2, 0, Math.PI * 2);
     this.ctx.stroke();
 
     this.ctx.restore();
