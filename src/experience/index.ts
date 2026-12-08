@@ -1,5 +1,13 @@
+import * as EssentialsPlugin from '@tweakpane/plugin-essentials';
 import OpenSeadragon from 'openseadragon';
+import { BladeApi, Pane } from 'tweakpane';
 import RobotMapLayer from './RobotMapLayer';
+import type { MapMeta } from './types';
+
+type FPSGraph = BladeApi & {
+  begin: () => void;
+  end: () => void;
+};
 
 const clamp = (value: number, min: number, max: number) => {
   return Math.max(min, Math.min(value, max));
@@ -9,6 +17,8 @@ export default class Experience {
   constructor(url: string, element: HTMLDivElement) {
     this._url = url;
     this._element = element;
+
+    this.pane = this._setupGui();
 
     this.viewer = this._setupViewer();
     this.robotMap = new RobotMapLayer(this);
@@ -42,11 +52,15 @@ export default class Experience {
   };
 
   // prettier-ignore
-  public mapMeta = {
+  public mapMeta: MapMeta = {
     width     : 7865,
     height    : 6498,
     origin    : [-260.50182054114464, -321.37260119889703, 0],
     resolution: 0.0500000007,
+  };
+
+  public pane: Pane & {
+    fpsGraph: FPSGraph;
   };
 
   private _setupViewer() {
@@ -67,7 +81,7 @@ export default class Experience {
       showZoomControl          : false,
       showNavigationControl    : false,
     });
-
+    viewer.container.style.outline = 'none';
     viewer.viewport.applyConstraints(true);
 
     viewer.addHandler('open', () => {
@@ -85,7 +99,7 @@ export default class Experience {
       this.transform.x = translate.x;
       this.transform.y = translate.y;
 
-      this.render();
+      this.robotMap.render();
     });
 
     viewer.addHandler('resize', () => {
@@ -164,13 +178,39 @@ export default class Experience {
     return viewer;
   }
 
-  public render() {}
+  private _setupGui() {
+    const pane = new Pane({ title: 'Debug' }) as Pane & { fpsGraph: FPSGraph };
+    pane.element.parentElement!.style.width = '320px';
+    // Register plugin to the pane
+    pane.registerPlugin(EssentialsPlugin);
+
+    // Add a FPS graph
+    const fpsGraph = pane.addBlade({
+      view: 'fpsgraph',
+      label: undefined,
+      rows: 3,
+    }) as FPSGraph;
+
+    pane.fpsGraph = fpsGraph;
+
+    return pane;
+  }
+
+  public render = () => {
+    this.pane.fpsGraph.begin();
+
+    // Animation
+    requestAnimationFrame(this.render);
+
+    this.pane.fpsGraph.end();
+  };
 
   public resize() {
     this.robotMap.resize();
   }
 
   public destory() {
+    this.pane.dispose();
     this.viewer.destroy();
   }
 }
