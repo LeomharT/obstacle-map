@@ -175,6 +175,10 @@ export default class Experience {
       this.startCoord.y = e.offsetY;
     });
 
+    viewer.canvas.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+    });
+
     return viewer;
   }
 
