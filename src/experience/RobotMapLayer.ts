@@ -285,12 +285,12 @@ export default class RobotMapLayer {
     // Draw trajectory
     this._drawTrajectory();
 
+    // Draw obstacles layer
+    this._drawObstaclesBlock();
+
     // Draw trajectory start\end point
     this._drawAnchor(this._anchor.start.x, this._anchor.start.y, 'oklch(69.6% 0.17 162.48)');
     this._drawAnchor(this._anchor.end.x, this._anchor.end.y, 'oklch(70.5% 0.213 47.604)');
-
-    // Draw obstacles layer
-    this._drawObstaclesBlock();
 
     // Draw robot
     this._drawRobot(this.robot.x, this.robot.y, this.robot.yaw);
