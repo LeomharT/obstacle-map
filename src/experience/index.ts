@@ -1,6 +1,7 @@
 import * as EssentialsPlugin from '@tweakpane/plugin-essentials';
 import OpenSeadragon from 'openseadragon';
 import { BladeApi, Pane } from 'tweakpane';
+import ObstaclesLayer from './ObstaclesLayer';
 import RobotMapLayer from './RobotMapLayer';
 import type { MapMeta } from './types';
 
@@ -16,23 +17,28 @@ const clamp = (value: number, min: number, max: number) => {
 export default class Experience {
   constructor(url: string, element: HTMLDivElement) {
     this._url = url;
-    this._element = element;
+
+    this.element = element;
 
     this.pane = this._setupGui();
 
     this.viewer = this._setupViewer();
+    this.obstacles = new ObstaclesLayer(this);
     this.robotMap = new RobotMapLayer(this);
 
-    this._element.append(this.robotMap.canvas);
+    this.element.append(this.obstacles.canvas);
+    this.element.append(this.robotMap.canvas);
   }
 
   private _url: string;
 
-  private _element: HTMLElement;
+  public element: HTMLElement;
 
   public viewer: OpenSeadragon.Viewer;
 
   public robotMap: RobotMapLayer;
+
+  public obstacles: ObstaclesLayer;
 
   public sizes = {
     width: window.innerWidth,
@@ -67,7 +73,7 @@ export default class Experience {
     // prettier-ignore
     const viewer = OpenSeadragon({
       tileSources              : this._url,
-      element                  : this._element,
+      element                  : this.element,
       drawer                   : ['webgl', 'canvas'],
       mouseNavEnabled          : false,
       keyboardNavEnabled       : false,
@@ -100,6 +106,7 @@ export default class Experience {
       this.transform.x = translate.x;
       this.transform.y = translate.y;
 
+      this.obstacles.updateTransform();
       this.robotMap.render();
     });
 
