@@ -44,6 +44,7 @@ export default class RobotMapLayer {
     x            : 5130,
     y            : 5015,
     yaw          : 0,
+    trajectory   : true,
   };
 
   // prettier-ignore
@@ -67,6 +68,8 @@ export default class RobotMapLayer {
     gui.addBinding(this.robot, 'x', { step: 1, min: 0, max: mapMeta.width }).on('change', this.render);
     gui.addBinding(this.robot, 'y', { step: 1, min: 0, max: mapMeta.height }).on('change', this.render);
     gui.addBinding(this.robot, 'yaw', { step: 0.01, min: -Math.PI, max: Math.PI }).on('change', this.render);
+    gui.addBinding(this.robot, 'trajectory').on('change', this.render);
+
     return gui;
   }
 
@@ -248,14 +251,20 @@ export default class RobotMapLayer {
     // Clean last frame
     this._clean();
 
-    // Draw trajectory
-    this._drawTrajectory();
+    if (this.robot.trajectory) {
+      // Draw trajectory
+      this._drawTrajectory();
 
-    // Draw trajectory start\end point
-    this._drawAnchor(this._anchor.start.x, this._anchor.start.y, 'oklch(69.6% 0.17 162.48)');
-    this._drawAnchor(this._anchor.end.x, this._anchor.end.y, 'oklch(70.5% 0.213 47.604)');
+      // Draw trajectory start\end point
+      this._drawAnchor(this._anchor.start.x, this._anchor.start.y, 'oklch(69.6% 0.17 162.48)');
+      this._drawAnchor(this._anchor.end.x, this._anchor.end.y, 'oklch(70.5% 0.213 47.604)');
+    }
 
     // Draw robot
     this._drawRobot(this.robot.x, this.robot.y, this.robot.yaw);
+  };
+
+  public destory = () => {
+    this.canvas.remove();
   };
 }

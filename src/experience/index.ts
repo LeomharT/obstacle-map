@@ -23,11 +23,11 @@ export default class Experience {
     this.pane = this._setupGui();
 
     this.viewer = this._setupViewer();
-    this.obstacles = new ObstaclesLayer(this);
     this.robotMap = new RobotMapLayer(this);
+    this.obstacles = new ObstaclesLayer(this);
 
-    this.element.append(this.obstacles.canvas);
     this.element.append(this.robotMap.canvas);
+    this.element.append(this.obstacles.canvas);
   }
 
   private _url: string;
@@ -224,5 +224,8 @@ export default class Experience {
   public destory() {
     this.pane.dispose();
     this.viewer.destroy();
+
+    this.robotMap.destory();
+    this.obstacles.destory();
   }
 }
