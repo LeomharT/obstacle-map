@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import OpenFailedAlert from '../components/OpenFailedAlert';
 import Experience from '../experience';
+import { pixelToWorld } from '../experience/utils/map';
 import { AppContext } from './context';
 
 export default function App() {
@@ -21,8 +22,9 @@ export default function App() {
 
     const viewportPosition = exp.viewer.viewport.pointFromPixel(e.position, true);
     const imagePoint = exp.viewer.viewport.viewportToImageCoordinates(viewportPosition);
+    const rosPosition = pixelToWorld(imagePoint.x, imagePoint.y, exp.mapMeta);
 
-    toast.info(`X: ${imagePoint.x} · Y: ${imagePoint.y}`);
+    toast.info(`X: ${rosPosition.x.toFixed(5)} · Y: ${rosPosition.y.toFixed(5)}`);
   };
 
   useEffect(() => {
