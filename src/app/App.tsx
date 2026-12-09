@@ -1,5 +1,6 @@
 import type OpenSeadragon from 'openseadragon';
 import { useEffect, useRef, useState } from 'react';
+import { toast } from 'sonner';
 import OpenFailedAlert from '../components/OpenFailedAlert';
 import Experience from '../experience';
 import { AppContext } from './context';
@@ -15,6 +16,15 @@ export default function App() {
 
   const [error, setError] = useState<OpenSeadragon.OpenFailedEvent | null>(null);
 
+  const handleOnClick = (e: OpenSeadragon.CanvasClickEvent, exp: Experience) => {
+    if (!e.quick) return;
+
+    const viewportPosition = exp.viewer.viewport.pointFromPixel(e.position, true);
+    const imagePoint = exp.viewer.viewport.viewportToImageCoordinates(viewportPosition);
+
+    toast.info(`X: ${imagePoint.x} · Y: ${imagePoint.y}`);
+  };
+
   useEffect(() => {
     if (!containerRef.current) return;
 
@@ -26,6 +36,7 @@ export default function App() {
     if (!experienceRef.current) {
       const exp = new Experience('/map.dzi', containerRef.current);
       exp.viewer.addHandler('open-failed', setError);
+      exp.viewer.addHandler('canvas-click', (e) => handleOnClick(e, exp));
       exp.render();
 
       experienceRef.current = exp;

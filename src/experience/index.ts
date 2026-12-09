@@ -26,8 +26,8 @@ export default class Experience {
     this.robotMap = new RobotMapLayer(this);
     this.obstacles = new ObstaclesLayer(this);
 
-    this.element.append(this.robotMap.canvas);
     this.element.append(this.obstacles.canvas);
+    this.element.append(this.robotMap.canvas);
   }
 
   private _url: string;
@@ -75,7 +75,13 @@ export default class Experience {
       tileSources              : this._url,
       element                  : this.element,
       drawer                   : ['webgl', 'canvas'],
-      mouseNavEnabled          : false,
+      mouseNavEnabled          : true,
+      gestureSettingsMouse     : {
+        clickToZoom   : false,
+        dblClickToZoom: false,
+        dragToPan     : false,
+        scrollToZoom  : false,
+      },
       keyboardNavEnabled       : false,
       imageSmoothingEnabled    : false,
       autoResize               : true,
@@ -87,8 +93,10 @@ export default class Experience {
       preserveImageSizeOnResize: true,
       showZoomControl          : false,
       showNavigationControl    : false,
+      clickTimeThreshold       : 300,
+      clickDistThreshold       : 5,
     });
-    viewer.container.style.outline = 'none';
+    viewer.canvas.style.outline = 'none';
     viewer.viewport.applyConstraints(true);
 
     viewer.addHandler('open', () => {
@@ -141,7 +149,7 @@ export default class Experience {
         e.preventDefault();
 
         const pixel = new OpenSeadragon.Point(e.offsetX, e.offsetY);
-        const point = viewer.viewport.pointFromPixel(pixel);
+        const point = viewer.viewport.pointFromPixel(pixel, true);
 
         const scale = viewer.viewport.getZoom(true);
 
