@@ -1,6 +1,7 @@
 import * as EssentialsPlugin from '@tweakpane/plugin-essentials';
 import OpenSeadragon from 'openseadragon';
 import { BladeApi, Pane } from 'tweakpane';
+import BackgroundLayer from './BackgroundLayer';
 import ObstaclesLayer from './ObstaclesLayer';
 import RobotMapLayer from './RobotMapLayer';
 import type { MapMeta } from './types';
@@ -25,6 +26,7 @@ export default class Experience {
     this.viewer = this._setupViewer();
     this.robotMap = new RobotMapLayer(this);
     this.obstacles = new ObstaclesLayer(this);
+    this.background = new BackgroundLayer(this);
 
     this.element.append(this.obstacles.canvas);
     this.element.append(this.robotMap.canvas);
@@ -39,6 +41,8 @@ export default class Experience {
   public robotMap: RobotMapLayer;
 
   public obstacles: ObstaclesLayer;
+
+  public background: BackgroundLayer;
 
   public sizes = {
     width: window.innerWidth,
@@ -101,6 +105,7 @@ export default class Experience {
 
     viewer.addHandler('open', () => {
       console.log('DZI Loaded');
+      this.element.prepend(this.background.elements.svg);
     });
 
     viewer.addHandler('open-failed', (e) => {
@@ -114,8 +119,7 @@ export default class Experience {
       this.transform.x = translate.x;
       this.transform.y = translate.y;
 
-      this.obstacles.updateTransform();
-      this.robotMap.render();
+      this.updateViewport();
     });
 
     viewer.addHandler('resize', () => {
@@ -224,6 +228,12 @@ export default class Experience {
 
     this.pane.fpsGraph.end();
   };
+
+  public updateViewport() {
+    this.background.updateTrasnform();
+    this.obstacles.updateTransform();
+    this.robotMap.render();
+  }
 
   public resize() {
     this.robotMap.resize();
