@@ -2,6 +2,9 @@ import Konva from 'konva';
 import { toast } from 'sonner';
 import type Experience from '.';
 
+Konva.pixelRatio = Math.min(2, devicePixelRatio);
+Konva.autoDrawEnabled = false;
+
 export default class WaypointsLayer {
   constructor(exp: Experience) {
     this._exp = exp;
@@ -89,6 +92,8 @@ export default class WaypointsLayer {
       scaleX: this._exp.transform.scale,
       scaleY: this._exp.transform.scale,
     });
+
+    this.layer.draw();
   }
 
   public resize = () => {

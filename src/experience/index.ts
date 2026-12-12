@@ -31,6 +31,7 @@ export default class Experience {
     this.waypoints = this._setupWaypointsLayer();
 
     this.element.append(this.obstacles.canvas);
+    this.element.append(this.waypoints.container);
     this.element.append(this.robotMap.canvas);
   }
 
@@ -110,7 +111,6 @@ export default class Experience {
     viewer.addHandler('open', () => {
       console.log('DZI Loaded');
       this.element.prepend(this.background.elements.svg);
-      this.element.append(this.waypoints.container);
     });
 
     viewer.addHandler('open-failed', (e) => {
