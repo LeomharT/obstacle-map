@@ -1,0 +1,105 @@
+import Konva from 'konva';
+import { toast } from 'sonner';
+import type Experience from '.';
+
+export default class WaypointsLayer {
+  constructor(exp: Experience) {
+    this._exp = exp;
+
+    this.container = this._setupContainer();
+    this.stage = this._setupStage();
+    this.layer = this._setupLayer();
+
+    this._test();
+  }
+
+  private _exp: Experience;
+
+  public container: HTMLDivElement;
+
+  public stage: Konva.Stage;
+
+  public layer: Konva.Layer;
+
+  public startCoord = {
+    x: 0,
+    y: 0,
+  };
+
+  private _setupContainer() {
+    const container = document.createElement('div');
+    container.id = 'waypoints-layer';
+    container.style.position = 'absolute';
+    container.style.inset = '0';
+
+    return container;
+  }
+
+  private _setupStage() {
+    // prettier-ignore
+    const stage = new Konva.Stage({
+      container      : this.container,
+      width          : this._exp.sizes.width,
+      height         : this._exp.sizes.height,
+      draggable      : false,
+    });
+
+    return stage;
+  }
+
+  private _setupLayer() {
+    const layer = new Konva.Layer({
+      x: 0,
+      y: 0,
+      draggable: false,
+      clearBeforeDraw: true,
+    });
+    this.stage.add(layer);
+
+    return layer;
+  }
+
+  private _test() {
+    const rect = new Konva.Rect({
+      width: 200,
+      height: 200,
+      x: 5148.297403619198,
+      y: 5030.709677419354,
+      fill: 'blue',
+      shadowBlur: 10,
+      shadowColor: 'green',
+      draggable: false,
+    });
+
+    rect.on('click', () => {
+      toast('Click on the rect');
+    });
+
+    rect.on('dragend', (e) => {
+      console.log(e);
+    });
+
+    this.layer.add(rect);
+  }
+
+  public updateTrasnform() {
+    this.layer.setAttrs({
+      x: this._exp.transform.x,
+      y: this._exp.transform.y,
+      scaleX: this._exp.transform.scale,
+      scaleY: this._exp.transform.scale,
+    });
+  }
+
+  public resize = () => {
+    this.stage.setSize({
+      width: this._exp.sizes.width,
+      height: this._exp.sizes.height,
+    });
+  };
+
+  public destory() {
+    this.stage.destroy();
+    this.container.remove();
+  }
+}
