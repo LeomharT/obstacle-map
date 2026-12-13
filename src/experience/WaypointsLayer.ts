@@ -124,7 +124,7 @@ export default class WaypointsLayer {
     this.layer.draw();
   }
 
-  public updateSelection(config?: Konva.RectConfig) {
+  public updateSelection() {
     const { x, y } = this.selectionCoord;
 
     const pointer = this.layer.getRelativePointerPosition();
@@ -136,9 +136,15 @@ export default class WaypointsLayer {
       width: Math.abs(pointer.x - x),
       height: Math.abs(pointer.y - y),
       visible: true,
-      ...config,
     });
 
+    this.layer.draw();
+  }
+
+  public cancelSelection() {
+    this.selection.setAttrs({
+      visible: false,
+    });
     this.layer.draw();
   }
 

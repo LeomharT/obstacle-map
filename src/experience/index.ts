@@ -217,7 +217,7 @@ export default class Experience {
       }
 
       if (this.mode === 'selection') {
-        this.waypoints.updateSelection({ visible: false });
+        this.waypoints.cancelSelection();
       }
     });
 
