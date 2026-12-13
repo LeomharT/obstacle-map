@@ -199,6 +199,7 @@ export default class Experience {
         const position = layer.getRelativePointerPosition();
         if (!position) return;
         this.waypoints.selectionCoord = position;
+        this.waypoints.selection.moveToTop();
       }
 
       const pointer = stage.getPointerPosition();

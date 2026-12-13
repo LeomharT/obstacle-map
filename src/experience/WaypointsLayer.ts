@@ -37,7 +37,7 @@ export default class WaypointsLayer {
 
   public waypoints = [];
 
-  public selectionCoord = { x: 0, y: 0 };
+  public selectionCoord: Konva.Vector2d | null = null;
 
   public selection: Konva.Rect;
 
@@ -125,6 +125,7 @@ export default class WaypointsLayer {
   }
 
   public updateSelection() {
+    if (!this.selectionCoord) return;
     const { x, y } = this.selectionCoord;
 
     const pointer = this.layer.getRelativePointerPosition();
@@ -145,6 +146,7 @@ export default class WaypointsLayer {
     this.selection.setAttrs({
       visible: false,
     });
+    this.selectionCoord = null;
     this.layer.draw();
   }
 
