@@ -194,11 +194,8 @@ export default class Experience {
       stage.setPointerCapture(e.pointerId);
 
       const leftClick = (e.evt.buttons & 1) === 1;
-      const rightClick = (e.evt.buttons & 2) === 2;
 
-      console.log(leftClick, rightClick);
-
-      if (this.mode === 'selection') {
+      if (this.mode === 'selection' && leftClick) {
         const position = layer.getRelativePointerPosition();
         if (!position) return;
         this.waypoints.selectionCoord = position;
@@ -216,15 +213,21 @@ export default class Experience {
         stage.releaseCapture(e.pointerId);
       }
 
-      if (this.mode === 'selection') {
-        this.waypoints.cancelSelection();
-      }
+      if (this.mode === 'selection') this.waypoints.cancelSelection();
     });
 
     stage.on('pointermove', (e) => {
       if (!stage.hasPointerCapture(e.pointerId)) return;
 
-      if (this.mode === 'pan') {
+      const leftClick = (e.evt.buttons & 1) === 1;
+      const rightClick = (e.evt.buttons & 2) === 2;
+
+      if (this.mode === 'selection' && leftClick) {
+        this.waypoints.updateSelection();
+        return;
+      }
+
+      if (this.mode === 'pan' || rightClick) {
         const pointer = stage.getPointerPosition();
         if (!pointer) return;
 
@@ -236,10 +239,6 @@ export default class Experience {
 
         const dleta = this.viewer.viewport.deltaPointsFromPixels(new OpenSeadragon.Point(dx, dy), true);
         this.viewer.viewport.panBy(dleta.negate(), true);
-      }
-
-      if (this.mode === 'selection') {
-        this.waypoints.updateSelection();
       }
     });
 
