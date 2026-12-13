@@ -193,7 +193,18 @@ export default class Experience {
     stage.on('pointerdown', (e) => {
       stage.setPointerCapture(e.pointerId);
 
-      const pointer = this.mode === 'pan' ? stage.getPointerPosition() : layer.getRelativePointerPosition();
+      const leftClick = (e.evt.buttons & 1) === 1;
+      const rightClick = (e.evt.buttons & 2) === 2;
+
+      console.log(leftClick, rightClick);
+
+      if (this.mode === 'selection') {
+        const position = layer.getRelativePointerPosition();
+        if (!position) return;
+        this.waypoints.selectionCoord = position;
+      }
+
+      const pointer = stage.getPointerPosition();
       if (!pointer) return;
 
       this.startCoord.x = pointer.x;
@@ -204,21 +215,31 @@ export default class Experience {
       if (stage.hasPointerCapture(e.pointerId)) {
         stage.releaseCapture(e.pointerId);
       }
+
+      if (this.mode === 'selection') {
+        this.waypoints.updateSelection({ visible: false });
+      }
     });
 
     stage.on('pointermove', (e) => {
       if (!stage.hasPointerCapture(e.pointerId)) return;
 
-      if (this.mode === 'selection') {
-        if ((e.evt.buttons & 1) === 1) {
-          this.waypoints.updateSelection();
-        } else {
-          this.updateViewportTransition();
-        }
+      if (this.mode === 'pan') {
+        const pointer = stage.getPointerPosition();
+        if (!pointer) return;
+
+        const dx = pointer.x - this.startCoord.x;
+        const dy = pointer.y - this.startCoord.y;
+
+        this.startCoord.x = pointer.x;
+        this.startCoord.y = pointer.y;
+
+        const dleta = this.viewer.viewport.deltaPointsFromPixels(new OpenSeadragon.Point(dx, dy), true);
+        this.viewer.viewport.panBy(dleta.negate(), true);
       }
 
-      if (this.mode === 'pan') {
-        this.updateViewportTransition();
+      if (this.mode === 'selection') {
+        this.waypoints.updateSelection();
       }
     });
 
@@ -241,20 +262,6 @@ export default class Experience {
     pane.fpsGraph = fpsGraph;
 
     return pane;
-  }
-
-  public updateViewportTransition() {
-    const pointer = this.waypoints.stage.getPointerPosition();
-    if (!pointer) return;
-
-    const dx = pointer.x - this.startCoord.x;
-    const dy = pointer.y - this.startCoord.y;
-
-    this.startCoord.x = pointer.x;
-    this.startCoord.y = pointer.y;
-
-    const dleta = this.viewer.viewport.deltaPointsFromPixels(new OpenSeadragon.Point(dx, dy), true);
-    this.viewer.viewport.panBy(dleta.negate(), true);
   }
 
   public setInteractionMode = (mode: InteractionMode) => {
