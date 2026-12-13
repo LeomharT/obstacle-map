@@ -12,6 +12,8 @@ type FPSGraph = BladeApi & {
   end: () => void;
 };
 
+export type InteractionMode = 'pan' | 'selection';
+
 const clamp = (value: number, min: number, max: number) => {
   return Math.max(min, Math.min(value, max));
 };
@@ -74,9 +76,9 @@ export default class Experience {
     resolution: 0.0500000007,
   };
 
-  public pane: Pane & {
-    fpsGraph: FPSGraph;
-  };
+  public pane: Pane & { fpsGraph: FPSGraph };
+
+  public mode: InteractionMode = 'pan';
 
   private _setupViewer() {
     // prettier-ignore
@@ -159,6 +161,7 @@ export default class Experience {
   private _setupWaypointsLayer() {
     const waypoints = new WaypointsLayer(this);
     const stage = waypoints.stage;
+    const layer = waypoints.layer;
 
     stage.on('contextmenu', (e) => {
       e.evt.preventDefault();
@@ -190,7 +193,7 @@ export default class Experience {
     stage.on('pointerdown', (e) => {
       stage.setPointerCapture(e.pointerId);
 
-      const pointer = stage.getPointerPosition();
+      const pointer = this.mode === 'pan' ? stage.getPointerPosition() : layer.getRelativePointerPosition();
       if (!pointer) return;
 
       this.startCoord.x = pointer.x;
@@ -206,17 +209,17 @@ export default class Experience {
     stage.on('pointermove', (e) => {
       if (!stage.hasPointerCapture(e.pointerId)) return;
 
-      const pointer = stage.getPointerPosition();
-      if (!pointer) return;
+      if (this.mode === 'selection') {
+        if ((e.evt.buttons & 1) === 1) {
+          this.waypoints.updateSelection();
+        } else {
+          this.updateViewportTransition();
+        }
+      }
 
-      const dx = pointer.x - this.startCoord.x;
-      const dy = pointer.y - this.startCoord.y;
-
-      const dleta = this.viewer.viewport.deltaPointsFromPixels(new OpenSeadragon.Point(dx, dy), true);
-      this.viewer.viewport.panBy(dleta.negate(), true);
-
-      this.startCoord.x = pointer.x;
-      this.startCoord.y = pointer.y;
+      if (this.mode === 'pan') {
+        this.updateViewportTransition();
+      }
     });
 
     return waypoints;
@@ -239,6 +242,24 @@ export default class Experience {
 
     return pane;
   }
+
+  public updateViewportTransition() {
+    const pointer = this.waypoints.stage.getPointerPosition();
+    if (!pointer) return;
+
+    const dx = pointer.x - this.startCoord.x;
+    const dy = pointer.y - this.startCoord.y;
+
+    this.startCoord.x = pointer.x;
+    this.startCoord.y = pointer.y;
+
+    const dleta = this.viewer.viewport.deltaPointsFromPixels(new OpenSeadragon.Point(dx, dy), true);
+    this.viewer.viewport.panBy(dleta.negate(), true);
+  }
+
+  public setInteractionMode = (mode: InteractionMode) => {
+    this.mode = mode;
+  };
 
   public render = () => {
     this.pane.fpsGraph.begin();

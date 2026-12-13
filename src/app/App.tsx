@@ -2,6 +2,7 @@ import type OpenSeadragon from 'openseadragon';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import OpenFailedAlert from '../components/OpenFailedAlert';
+import Toolbar from '../components/Toolbar';
 import Experience from '../experience';
 import { pixelToWorld } from '../experience/utils/map';
 import { AppContext } from './context';
@@ -58,6 +59,11 @@ export default function App() {
     <AppContext.Provider value={experience}>
       <div ref={containerRef} className='w-dvw h-dvh relative overflow-hidden'>
         {error && <OpenFailedAlert error={error} />}
+        {experience && (
+          <>
+            <Toolbar />
+          </>
+        )}
       </div>
     </AppContext.Provider>
   );

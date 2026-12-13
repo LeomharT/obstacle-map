@@ -2,6 +2,11 @@ import Konva from 'konva';
 import { toast } from 'sonner';
 import type Experience from '.';
 
+export type Waypoints = {
+  type: 'point' | 'route';
+  position: Konva.Vector2d;
+};
+
 Konva.pixelRatio = Math.min(2, devicePixelRatio);
 Konva.autoDrawEnabled = false;
 
@@ -12,6 +17,7 @@ export default class WaypointsLayer {
     this.container = this._setupContainer();
     this.stage = this._setupStage();
     this.layer = this._setupLayer();
+    this.selection = this._setupSelection();
 
     this._test();
   }
@@ -28,6 +34,10 @@ export default class WaypointsLayer {
     x: 0,
     y: 0,
   };
+
+  public waypoints = [];
+
+  public selection: Konva.Rect;
 
   private _setupContainer() {
     const container = document.createElement('div');
@@ -62,24 +72,40 @@ export default class WaypointsLayer {
     return layer;
   }
 
-  private _test() {
+  private _setupSelection() {
     const rect = new Konva.Rect({
-      width: 200,
-      height: 200,
-      x: 5148.297403619198,
-      y: 5030.709677419354,
-      fill: 'blue',
-      shadowBlur: 10,
+      x: 0,
+      y: 0,
+      width: 0,
+      height: 0,
+      visible: false,
+      listening: false,
+      strokeWidth: 1,
+      strokeScaleEnabled: false,
+      strokeEnabled: true,
+      fill: 'rgba(59, 130, 246, 0.1)',
+      stroke: '#3b82f6',
+    });
+    this.layer.add(rect);
+
+    return rect;
+  }
+
+  private _test() {
+    // prettier-ignore
+    const rect = new Konva.Rect({
+      x          : 5148.297403619198,
+      y          : 5030.709677419354,
+      width      : 200,
+      height     : 200,
+      fill       : 'blue',
+      shadowBlur : 10,
       shadowColor: 'green',
-      draggable: false,
+      draggable  : false,
     });
 
     rect.on('click', () => {
       toast('Click on the rect');
-    });
-
-    rect.on('dragend', (e) => {
-      console.log(e);
     });
 
     this.layer.add(rect);
@@ -91,6 +117,23 @@ export default class WaypointsLayer {
       y: this._exp.transform.y,
       scaleX: this._exp.transform.scale,
       scaleY: this._exp.transform.scale,
+    });
+
+    this.layer.draw();
+  }
+
+  public updateSelection() {
+    const { x, y } = this._exp.startCoord;
+
+    const pointer = this.layer.getRelativePointerPosition();
+    if (!pointer) return;
+
+    this.selection.setAttrs({
+      x: Math.min(x, pointer.x),
+      y: Math.min(y, pointer.y),
+      width: Math.abs(pointer.x - x),
+      height: Math.abs(pointer.y - y),
+      visible: true,
     });
 
     this.layer.draw();
