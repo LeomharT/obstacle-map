@@ -214,7 +214,9 @@ export default class Experience {
         stage.releaseCapture(e.pointerId);
       }
 
-      if (this.mode === 'selection') this.waypoints.cancelSelection();
+      if (this.mode === 'selection') {
+        this.waypoints.cancelSelection();
+      }
     });
 
     stage.on('pointermove', (e) => {

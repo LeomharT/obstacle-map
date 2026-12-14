@@ -37,6 +37,8 @@ export default class WaypointsLayer {
 
   public waypoints = [];
 
+  public selected: Konva.Node[] = [];
+
   public selectionCoord: Konva.Vector2d | null = null;
 
   public selection: Konva.Rect;
@@ -85,8 +87,8 @@ export default class WaypointsLayer {
       strokeWidth: 1,
       strokeScaleEnabled: false,
       strokeEnabled: true,
-      fill: 'rgba(59, 130, 246, 0.1)',
-      stroke: '#3b82f6',
+      fill: 'oklch(82.8% 0.111 230.318 / 20%)',
+      stroke: 'oklch(68.5% 0.169 237.323)',
     });
     this.layer.add(rect);
 
@@ -96,6 +98,7 @@ export default class WaypointsLayer {
   private _test() {
     // prettier-ignore
     const rect = new Konva.Rect({
+      name       : 'waypoints',
       x          : 5148.297403619198,
       y          : 5030.709677419354,
       width      : 200,
@@ -106,8 +109,9 @@ export default class WaypointsLayer {
       draggable  : false,
     });
 
-    rect.on('click', () => {
-      toast('Click on the rect');
+    rect.on('click', (e) => {
+      const position = e.currentTarget.getPosition()!;
+      toast('Rect position' + `${position.x}` + `${position.y}`);
     });
 
     this.layer.add(rect);
@@ -131,6 +135,7 @@ export default class WaypointsLayer {
     const pointer = this.layer.getRelativePointerPosition();
     if (!pointer) return;
 
+    // Update selection area
     this.selection.setAttrs({
       x: Math.min(x, pointer.x),
       y: Math.min(y, pointer.y),
@@ -138,6 +143,21 @@ export default class WaypointsLayer {
       height: Math.abs(pointer.y - y),
       visible: true,
     });
+
+    // Intersect with scene
+    const bbox = this.selection.getClientRect({ relativeTo: this.stage, skipStroke: true });
+    if (bbox.width >= 3 && bbox.height >= 3) {
+      this.selected = this.layer.find('.waypoints').filter((node) => {
+        if (!node.isVisible()) return false;
+
+        const bound = node.getClientRect({
+          relativeTo: this.stage,
+          skipStroke: true,
+          skipShadow: true,
+        });
+        return Konva.Util.haveIntersection(bbox, bound);
+      });
+    }
 
     this.layer.draw();
   }
