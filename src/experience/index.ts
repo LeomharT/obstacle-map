@@ -191,6 +191,8 @@ export default class Experience {
 
     // Transform
     stage.on('pointerdown', (e) => {
+      if (e.target.draggable() && e.evt.button !== 2) return;
+
       stage.setPointerCapture(e.pointerId);
 
       const leftClick = (e.evt.buttons & 1) === 1;

@@ -99,12 +99,12 @@ export default class WaypointsLayer {
     // prettier-ignore
     const rect = new Konva.Rect({
       name         : 'waypoints',
-      x            : 5148.297403619198,
-      y            : 5030.709677419354,
-      width        : 200,
-      height       : 200,
+      x            : 5248.297403619198,
+      y            : 5130.709677419354,
+      width        : 100,
+      height       : 100,
       fill         : 'blue',
-      draggable    : false,
+      draggable    : true,
       shadowBlur   : 10,
       shadowColor  : '#10b981',
       shadowEnabled: false,
@@ -113,6 +113,10 @@ export default class WaypointsLayer {
     rect.on('click', (e) => {
       const position = e.currentTarget.getPosition()!;
       toast('Rect position' + `${position.x}` + `${position.y}`);
+    });
+
+    rect.on('dragmove', () => {
+      this.layer.batchDraw();
     });
 
     this.layer.add(rect);
