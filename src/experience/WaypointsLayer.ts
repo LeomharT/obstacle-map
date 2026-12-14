@@ -98,15 +98,16 @@ export default class WaypointsLayer {
   private _test() {
     // prettier-ignore
     const rect = new Konva.Rect({
-      name       : 'waypoints',
-      x          : 5148.297403619198,
-      y          : 5030.709677419354,
-      width      : 200,
-      height     : 200,
-      fill       : 'blue',
-      shadowBlur : 10,
-      shadowColor: 'green',
-      draggable  : false,
+      name         : 'waypoints',
+      x            : 5148.297403619198,
+      y            : 5030.709677419354,
+      width        : 200,
+      height       : 200,
+      fill         : 'blue',
+      draggable    : false,
+      shadowBlur   : 10,
+      shadowColor  : '#10b981',
+      shadowEnabled: false,
     });
 
     rect.on('click', (e) => {
@@ -146,10 +147,11 @@ export default class WaypointsLayer {
 
     // Intersect with scene
     const bbox = this.selection.getClientRect({ relativeTo: this.stage, skipStroke: true });
-    if (bbox.width >= 3 && bbox.height >= 3) {
-      this.selected = this.layer.find('.waypoints').filter((node) => {
-        if (!node.isVisible()) return false;
 
+    let currentSelected: Konva.Node[] = [];
+    if (bbox.width >= 3 && bbox.height >= 3) {
+      currentSelected = this.layer.find('.waypoints').filter((node) => {
+        if (!node.isVisible()) return false;
         const bound = node.getClientRect({
           relativeTo: this.stage,
           skipStroke: true,
@@ -159,7 +161,32 @@ export default class WaypointsLayer {
       });
     }
 
+    this.setSelected(currentSelected);
+
     this.layer.draw();
+  }
+
+  public setSelected(nodes: Konva.Node[]) {
+    const prev = new Set(this.selected);
+    const next = new Set(nodes);
+
+    for (const node of prev) {
+      if (!next.has(node) && node instanceof Konva.Rect) {
+        node.shadowEnabled(false);
+      }
+    }
+
+    for (const node of next) {
+      if (!prev.has(node) && node instanceof Konva.Rect) {
+        node.setAttrs({
+          shadowEnabled: true,
+          shadowBlur: 10,
+          shadowColor: '#10b981',
+        });
+      }
+    }
+
+    this.selected = nodes;
   }
 
   public cancelSelection() {
