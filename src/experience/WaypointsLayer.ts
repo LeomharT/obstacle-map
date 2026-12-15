@@ -1,8 +1,7 @@
 import Konva from 'konva';
-import { toast } from 'sonner';
 import type Experience from '.';
 
-export type Waypoints = {
+export type Waypoint = {
   type: 'point' | 'route';
   position: Konva.Vector2d;
 };
@@ -19,7 +18,8 @@ export default class WaypointsLayer {
     this.layer = this._setupLayer();
     this.selection = this._setupSelection();
 
-    this._test();
+    this.waypoints = [{ type: 'point', position: { x: 5248.297403619198, y: 5130.709677419354 } }];
+    this._drawWaypoints();
   }
 
   private _exp: Experience;
@@ -35,7 +35,7 @@ export default class WaypointsLayer {
     y: 0,
   };
 
-  public waypoints = [];
+  public waypoints: Waypoint[] = [];
 
   public selected: Konva.Node[] = [];
 
@@ -95,31 +95,43 @@ export default class WaypointsLayer {
     return rect;
   }
 
-  private _test() {
-    // prettier-ignore
-    const rect = new Konva.Rect({
-      name         : 'waypoints',
-      x            : 5248.297403619198,
-      y            : 5130.709677419354,
-      width        : 100,
-      height       : 100,
-      fill         : 'blue',
-      draggable    : true,
-      shadowBlur   : 10,
-      shadowColor  : '#10b981',
-      shadowEnabled: false,
-    });
+  private _drawWaypoints() {
+    if (!this.waypoints.length) return;
 
-    rect.on('click', (e) => {
-      const position = e.currentTarget.getPosition()!;
-      toast('Rect position' + `${position.x}` + `${position.y}`);
-    });
+    for (const w of this.waypoints) {
+      const { position } = w;
 
-    rect.on('dragmove', () => {
-      this.layer.batchDraw();
-    });
+      // prettier-ignore
+      const rect = new Konva.Rect({
+        name              : 'waypoints',
+        width             : 64,
+        height            : 64,
+        fill              : 'oklch(90.1% 0.058 230.902 / 50%)',
+        stroke            : 'oklch(90.1% 0.058 230.902)',
+        strokeScaleEnabled: false,
+        strokeEnabled     : false,
+        strokeWidth       : 1,
+        draggable         : true,
+        shadowEnabled     : false,
+        ...position,
+      });
 
-    this.layer.add(rect);
+      const canvas = this.layer.getNativeCanvasElement();
+
+      rect.on('pointerenter', () => {
+        canvas.style.cursor = 'move';
+      });
+
+      rect.on('pointerleave', () => {
+        canvas.style.cursor = '';
+      });
+
+      rect.on('dragmove', () => {
+        this.layer.batchDraw();
+      });
+
+      this.layer.add(rect);
+    }
   }
 
   public updateTrasnform() {
@@ -176,17 +188,13 @@ export default class WaypointsLayer {
 
     for (const node of prev) {
       if (!next.has(node) && node instanceof Konva.Rect) {
-        node.shadowEnabled(false);
+        node.strokeEnabled(false);
       }
     }
 
     for (const node of next) {
       if (!prev.has(node) && node instanceof Konva.Rect) {
-        node.setAttrs({
-          shadowEnabled: true,
-          shadowBlur: 10,
-          shadowColor: '#10b981',
-        });
+        node.strokeEnabled(true);
       }
     }
 

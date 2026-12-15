@@ -12,7 +12,7 @@ type FPSGraph = BladeApi & {
   end: () => void;
 };
 
-export type InteractionMode = 'pan' | 'selection';
+export type InteractionMode = 'pan' | 'selection' | 'point' | 'route';
 
 const clamp = (value: number, min: number, max: number) => {
   return Math.max(min, Math.min(value, max));
@@ -78,7 +78,7 @@ export default class Experience {
 
   public pane: Pane & { fpsGraph: FPSGraph };
 
-  public mode: InteractionMode = 'pan';
+  private mode: InteractionMode = 'pan';
 
   private _setupViewer() {
     // prettier-ignore
@@ -269,6 +269,13 @@ export default class Experience {
   }
 
   public setInteractionMode = (mode: InteractionMode) => {
+    const container = this.waypoints.container;
+    if (mode === 'point' || mode === 'route') {
+      container.style.cursor = 'crosshair';
+    } else {
+      container.style.cursor = 'default';
+    }
+
     this.mode = mode;
   };
 

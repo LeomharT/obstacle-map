@@ -55,12 +55,12 @@ export default function Toolbar() {
       <div className='border-border inline-flex items-center rounded-lg border p-2 backdrop-blur-lg'>
         <Button
           size='lg'
-          className='bg-emerald-500 px-6 hover:bg-emerald-400'
+          className='bg-emerald-500 px-4 hover:bg-emerald-400'
           disabled={running}
           onClick={runNavigationPlan}
         >
           {running ? <Spinner /> : <PlayIcon />}
-          Start Navigation
+          Start
         </Button>
       </div>
     </div>
