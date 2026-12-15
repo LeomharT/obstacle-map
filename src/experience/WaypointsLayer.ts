@@ -1,4 +1,5 @@
 import Konva from 'konva';
+import { toast } from 'sonner';
 import type Experience from '.';
 
 export type Waypoint = {
@@ -18,7 +19,7 @@ export default class WaypointsLayer {
     this.layer = this._setupLayer();
     this.selection = this._setupSelection();
 
-    this.waypoints = [{ type: 'point', position: { x: 5248.297403619198, y: 5130.709677419354 } }];
+    this.waypoints = [{ type: 'point', position: { x: 5411.987486570282, y: 4993.894085699045 } }];
     this._drawWaypoints();
   }
 
@@ -98,39 +99,57 @@ export default class WaypointsLayer {
   private _drawWaypoints() {
     if (!this.waypoints.length) return;
 
+    const canvas = this.layer.getNativeCanvasElement();
+
     for (const w of this.waypoints) {
       const { position } = w;
 
-      // prettier-ignore
-      const rect = new Konva.Rect({
-        name              : 'waypoints',
-        width             : 64,
-        height            : 64,
-        fill              : 'oklch(90.1% 0.058 230.902 / 50%)',
-        stroke            : 'oklch(90.1% 0.058 230.902)',
-        strokeScaleEnabled: false,
-        strokeEnabled     : false,
-        strokeWidth       : 1,
-        draggable         : true,
-        shadowEnabled     : false,
+      const group = new Konva.Group({
         ...position,
+        name: 'waypoints',
+        draggable: true,
+        width: 64,
+        height: 64,
       });
-
-      const canvas = this.layer.getNativeCanvasElement();
-
-      rect.on('pointerenter', () => {
+      group.on('pointerdown', (e) => {
+        if (e.evt.button !== 2) e.cancelBubble = true;
+      });
+      group.on('pointerenter', () => {
         canvas.style.cursor = 'move';
       });
-
-      rect.on('pointerleave', () => {
+      group.on('pointerleave', () => {
         canvas.style.cursor = '';
       });
-
-      rect.on('dragmove', () => {
+      group.on('dragmove', () => {
         this.layer.batchDraw();
       });
+      group.on('dragend', (e) => {
+        toast.info(`Position ${JSON.stringify(e.target.position())}`);
+      });
 
-      this.layer.add(rect);
+      const rect = new Konva.Rect({
+        name: 'background',
+        width: 64,
+        height: 64,
+        x: -32,
+        y: -32,
+        fill: 'transparent',
+        stroke: 'oklch(90.1% 0.058 230.902)',
+        strokeScaleEnabled: false,
+        strokeEnabled: false,
+        strokeWidth: 1,
+        shadowEnabled: false,
+        draggable: false,
+      });
+      group.add(rect);
+
+      const dot = new Konva.Circle({
+        radius: 8,
+        fill: 'oklch(68.5% 0.169 237.323)',
+      });
+      group.add(dot);
+
+      this.layer.add(group);
     }
   }
 
@@ -187,14 +206,14 @@ export default class WaypointsLayer {
     const next = new Set(nodes);
 
     for (const node of prev) {
-      if (!next.has(node) && node instanceof Konva.Rect) {
-        node.strokeEnabled(false);
+      if (!next.has(node) && node instanceof Konva.Group) {
+        node.findOne<Konva.Rect>('.background')?.strokeEnabled(false);
       }
     }
 
     for (const node of next) {
-      if (!prev.has(node) && node instanceof Konva.Rect) {
-        node.strokeEnabled(true);
+      if (!prev.has(node) && node instanceof Konva.Group) {
+        node.findOne<Konva.Rect>('.background')?.strokeEnabled(true);
       }
     }
 
