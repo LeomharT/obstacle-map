@@ -13,6 +13,8 @@ Konva.pixelRatio = Math.min(2, devicePixelRatio);
 Konva.autoDrawEnabled = false;
 
 export default class WaypointsLayer {
+  private static readonly MIN_DISTANCE = 2;
+
   constructor(exp: Experience) {
     this._exp = exp;
 
@@ -20,6 +22,7 @@ export default class WaypointsLayer {
     this.stage = this._setupStage();
     this.layer = this._setupLayer();
     this.selection = this._setupSelection();
+    this.lines = this._setupLines();
 
     this.nodes = new Map();
     this.waypoints = [{ id: crypto.randomUUID(), position: { x: 10.097557575760732, y: -246.16730443097515 }, yaw: 0 }];
@@ -48,6 +51,8 @@ export default class WaypointsLayer {
   public selectionCoord: Konva.Vector2d | null = null;
 
   public selection: Konva.Rect;
+
+  public lines: Konva.Line;
 
   private _setupContainer() {
     const container = document.createElement('div');
@@ -101,6 +106,38 @@ export default class WaypointsLayer {
     return rect;
   }
 
+  private _setupLines() {
+    const line = new Konva.Line({
+      name: 'waypoint_connect',
+      points: [],
+      stroke: 'oklch(68.5% 0.169 237.323)',
+      dashEnabled: true,
+      dash: [6, 3],
+      strokeScaleEnabled: true,
+      strokeWidth: 2,
+      lineJoin: 'round',
+      lineCap: 'butt',
+      listening: false,
+    });
+    this.layer.add(line);
+
+    return line;
+  }
+
+  private updateConnection() {
+    const points: number[] = [];
+
+    for (const w of this.waypoints) {
+      const node = this.nodes.get(w.id);
+      if (!node) continue;
+
+      points.push(node.x(), node.y());
+    }
+
+    this.lines.setAttrs({ points });
+    this.layer.batchDraw();
+  }
+
   private _createWaypoint(waypoint: Waypoint) {
     const canvas = this.layer.getNativeCanvasElement();
     const position = worldToPixel(waypoint.position.x, waypoint.position.y, this._exp.mapMeta);
@@ -126,7 +163,7 @@ export default class WaypointsLayer {
     });
 
     group.on('dragmove', () => {
-      this.layer.batchDraw();
+      this.updateConnection();
     });
     group.on('dragend', (e) => {
       const currPosition = e.target.position();
@@ -134,9 +171,9 @@ export default class WaypointsLayer {
 
       if (this._isInRange(nextPosition, group.id())) {
         group.setPosition(worldToPixel(waypoint.position.x, waypoint.position.y, this._exp.mapMeta));
-        this.layer.batchDraw();
+        this.updateConnection();
 
-        toast.error('Waypoints must be at least 2 meters apart');
+        toast.error(`Waypoints must be at least ${WaypointsLayer.MIN_DISTANCE} meters apart`);
         return;
       }
 
@@ -199,15 +236,14 @@ export default class WaypointsLayer {
       this._createWaypoint(w);
     }
 
+    this.updateConnection();
     this.layer.batchDraw();
   }
 
   private _isInRange(position: Konva.Vector2d, _id?: string) {
-    const minDistance = 2;
-
     return this.waypoints.some(({ position: target, id }) => {
       if (id === _id) return false;
-      return Math.hypot(position.x - target.x, position.y - target.y) < minDistance;
+      return Math.hypot(position.x - target.x, position.y - target.y) < WaypointsLayer.MIN_DISTANCE;
     });
   }
 
@@ -305,6 +341,7 @@ export default class WaypointsLayer {
 
     this._createWaypoint(waypoint);
     this.waypoints.push(waypoint);
+    this.updateConnection();
     this.layer.batchDraw();
   }
 

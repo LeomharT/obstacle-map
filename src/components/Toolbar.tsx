@@ -1,4 +1,4 @@
-import { HandIcon, MapPinIcon, MousePointer, PlayIcon, RouteIcon } from 'lucide-react';
+import { HandIcon, MousePointer, PlayIcon, RouteIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { InteractionMode } from '../experience';
 import useExperience from '../hooks/useExperience';
@@ -8,7 +8,6 @@ import { Spinner } from './ui/spinner';
 const MODES = [
   { key: 'pan', title: 'Panning tools', icon: HandIcon },
   { key: 'selection', title: 'Selection tools', icon: MousePointer },
-  { key: 'point', title: 'Single point navigation', icon: MapPinIcon },
   { key: 'route', title: 'Route navigation', icon: RouteIcon },
 ] as const;
 

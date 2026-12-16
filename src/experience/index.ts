@@ -12,7 +12,7 @@ type FPSGraph = BladeApi & {
   end: () => void;
 };
 
-export type InteractionMode = 'pan' | 'selection' | 'point' | 'route';
+export type InteractionMode = 'pan' | 'selection' | 'route';
 
 const clamp = (value: number, min: number, max: number) => {
   return Math.max(min, Math.min(value, max));
@@ -191,7 +191,7 @@ export default class Experience {
 
     // Transform
     stage.on('pointerdown', (e) => {
-      if (this.mode === 'point' && e.evt.button === 0) {
+      if (this.mode === 'route' && e.evt.button === 0) {
         waypoints.addWaypoint();
         return;
       }
@@ -275,14 +275,14 @@ export default class Experience {
 
   public setInteractionMode = (mode: InteractionMode) => {
     const { container, layer } = this.waypoints;
-    const listening = mode !== 'point';
+    const listening = mode !== 'route';
     if (layer.listening() !== listening) {
       layer.listening(listening);
       layer.drawHit();
       layer.getNativeCanvasElement().style.cursor = '';
     }
 
-    container.style.cursor = mode === 'point' || mode === 'route' ? 'crosshair' : 'default';
+    container.style.cursor = mode === 'route' ? 'crosshair' : 'default';
     this.mode = mode;
   };
 
