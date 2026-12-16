@@ -141,13 +141,36 @@ export default class WaypointsLayer {
         shadowEnabled: false,
         draggable: false,
       });
-      group.add(rect);
+
+      const dot_bg = new Konva.Circle({
+        radius: 8,
+        fill: 'oklch(68.5% 0.169 237.323 / 20%)',
+      });
 
       const dot = new Konva.Circle({
-        radius: 8,
+        radius: 4,
+        strokeWidth: 2,
+        strokeScaleEnabled: true,
+        stroke: 'white',
         fill: 'oklch(68.5% 0.169 237.323)',
       });
-      group.add(dot);
+
+      const line = new Konva.Line({
+        stroke: 'oklch(68.5% 0.169 237.323)',
+        strokeWidth: 1,
+        points: [0, 0, 0, -20],
+      });
+
+      const circle = new Konva.Circle({
+        x: 0,
+        y: -18 + -18,
+        radius: 16,
+        strokeWidth: 14,
+        fille: 'white',
+        stroke: 'oklch(68.5% 0.169 237.323)',
+      });
+
+      group.add(rect, dot_bg, dot, line, circle);
 
       this.layer.add(group);
     }
