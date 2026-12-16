@@ -208,22 +208,45 @@ export default class WaypointsLayer {
       fill: 'oklch(68.5% 0.169 237.323)',
     });
 
-    const line = new Konva.Line({
+    const stem = new Konva.Line({
       stroke: 'oklch(68.5% 0.169 237.323)',
       strokeWidth: 2,
       points: [0, 0, 0, -20],
     });
 
-    const circle = new Konva.Circle({
+    const statusGroup = new Konva.Group({
       x: 0,
       y: -18 + -18,
+    });
+
+    const circle = new Konva.Circle({
       radius: 16,
       strokeWidth: 8,
       fill: 'white',
       stroke: 'oklch(68.5% 0.169 237.323)',
     });
+    const r = circle.radius() - circle.strokeWidth() / 2;
+    const text = String(this.waypoints.length);
 
-    group.add(rect, dot_bg, dot, line, circle);
+    const status = new Konva.Text({
+      text,
+      align: 'center',
+      verticalAlign: 'middle',
+      x: -r,
+      y: -r,
+      width: r * 2,
+      height: r * 2,
+      fontFamily: 'monospace',
+      fontStyle: 'bold',
+      fontSize: text.length > 2 ? 12 : 14,
+      listening: false,
+      fill: 'oklch(68.5% 0.169 237.323)',
+      wrap: 'none',
+    });
+
+    statusGroup.add(circle, status);
+
+    group.add(rect, dot_bg, dot, stem, statusGroup);
 
     this.layer.add(group);
     this.nodes.set(waypoint.id, group);
@@ -339,8 +362,8 @@ export default class WaypointsLayer {
       yaw: 0,
     };
 
-    this._createWaypoint(waypoint);
     this.waypoints.push(waypoint);
+    this._createWaypoint(waypoint);
     this.updateConnection();
     this.layer.batchDraw();
   }
