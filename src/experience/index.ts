@@ -21,6 +21,7 @@ const clamp = (value: number, min: number, max: number) => {
 export default class Experience {
   constructor(url: string, element: HTMLDivElement) {
     this._url = url;
+    this._capturedId = null;
 
     this.element = element;
 
@@ -38,6 +39,8 @@ export default class Experience {
   }
 
   private _url: string;
+
+  private _capturedId: number | null;
 
   public element: HTMLElement;
 
@@ -191,6 +194,9 @@ export default class Experience {
 
     // Transform
     stage.on('pointerdown', (e) => {
+      // Single pointer
+      if (this._capturedId !== null) return;
+
       if (this.mode === 'route' && e.evt.button === 0) {
         waypoints.addWaypoint();
         return;
@@ -198,7 +204,9 @@ export default class Experience {
 
       if (e.target.draggable() && e.evt.button !== 2) return;
 
+      // Capture pointer event
       stage.setPointerCapture(e.pointerId);
+      this._capturedId = e.pointerId;
 
       const leftClick = (e.evt.buttons & 1) === 1;
 
@@ -216,14 +224,11 @@ export default class Experience {
       this.startCoord.y = pointer.y;
     });
 
-    stage.on('pointerup', (e) => {
-      if (stage.hasPointerCapture(e.pointerId)) {
-        stage.releaseCapture(e.pointerId);
-      }
+    stage.on('pointerup pointercancel lostpointercapture', (e) => {
+      if (e.pointerId !== this._capturedId) return;
 
-      if (this.mode === 'selection') {
-        this.waypoints.cancelSelection();
-      }
+      this._releaseCapturedPointer();
+      this.waypoints.endSelection();
     });
 
     stage.on('pointermove', (e) => {
@@ -273,8 +278,30 @@ export default class Experience {
     return pane;
   }
 
+  private _releaseCapturedPointer() {
+    if (this._capturedId === null) return;
+
+    const id = this._capturedId;
+    const stage = this.waypoints.stage;
+
+    this._capturedId = null;
+
+    if (stage.hasPointerCapture(id)) {
+      stage.releaseCapture(id);
+    }
+  }
+
   public setInteractionMode = (mode: InteractionMode) => {
+    if (mode === this.mode) return;
+
+    this._releaseCapturedPointer();
+
+    if (this.mode === 'selection') {
+      this.waypoints.cancelSelection();
+    }
+
     const { container, layer } = this.waypoints;
+
     const listening = mode !== 'route';
     if (layer.listening() !== listening) {
       layer.listening(listening);

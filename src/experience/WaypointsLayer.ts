@@ -303,7 +303,6 @@ export default class WaypointsLayer {
 
     if (bbox.width >= 3 && bbox.height >= 3) {
       for (const node of this.nodes.values()) {
-        if (!node.isVisible()) return false;
         const bound = node.getClientRect({
           relativeTo: this.stage,
           skipStroke: true,
@@ -337,12 +336,18 @@ export default class WaypointsLayer {
     this.selected = nodes;
   }
 
-  public cancelSelection() {
-    this.selection.setAttrs({
-      visible: false,
-    });
+  public endSelection() {
+    if (!this.selectionCoord) return;
+
+    this.selection.visible(false);
     this.selectionCoord = null;
-    this.layer.draw();
+    this.layer.batchDraw();
+  }
+
+  public cancelSelection() {
+    this.endSelection();
+    this.setSelected([]);
+    this.layer.batchDraw();
   }
 
   public addWaypoint() {

@@ -30,6 +30,16 @@ export default function Toolbar() {
     experience.setInteractionMode(mode);
   }, [mode, experience]);
 
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') setMode('pan');
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, []);
+
   return (
     <div className='absolute bottom-2 left-1/2 z-10 flex -translate-x-1/2 flex-row flex-nowrap gap-2'>
       {/* Actions */}
