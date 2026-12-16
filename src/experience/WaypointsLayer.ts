@@ -221,7 +221,7 @@ export default class WaypointsLayer {
 
     const circle = new Konva.Circle({
       radius: 16,
-      strokeWidth: 8,
+      strokeWidth: 6,
       fill: 'white',
       stroke: 'oklch(68.5% 0.169 237.323)',
     });
@@ -236,7 +236,7 @@ export default class WaypointsLayer {
       y: -r,
       width: r * 2,
       height: r * 2,
-      fontFamily: 'monospace',
+      fontFamily: 'Orbitron',
       fontStyle: 'bold',
       fontSize: text.length > 2 ? 12 : 14,
       listening: false,
