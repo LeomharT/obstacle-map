@@ -191,6 +191,11 @@ export default class Experience {
 
     // Transform
     stage.on('pointerdown', (e) => {
+      if (this.mode === 'point' && e.evt.button === 0) {
+        waypoints.addWaypoint();
+        return;
+      }
+
       if (e.target.draggable() && e.evt.button !== 2) return;
 
       stage.setPointerCapture(e.pointerId);
@@ -269,13 +274,15 @@ export default class Experience {
   }
 
   public setInteractionMode = (mode: InteractionMode) => {
-    const container = this.waypoints.container;
-    if (mode === 'point' || mode === 'route') {
-      container.style.cursor = 'crosshair';
-    } else {
-      container.style.cursor = 'default';
+    const { container, layer } = this.waypoints;
+    const listening = mode !== 'point';
+    if (layer.listening() !== listening) {
+      layer.listening(listening);
+      layer.drawHit();
+      layer.getNativeCanvasElement().style.cursor = '';
     }
 
+    container.style.cursor = mode === 'point' || mode === 'route' ? 'crosshair' : 'default';
     this.mode = mode;
   };
 

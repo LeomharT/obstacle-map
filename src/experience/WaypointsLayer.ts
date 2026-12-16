@@ -1,10 +1,12 @@
 import Konva from 'konva';
 import { toast } from 'sonner';
 import type Experience from '.';
+import { pixelToWorld, worldToPixel } from './utils/map';
 
 export type Waypoint = {
-  type: 'point' | 'route';
+  id: string;
   position: Konva.Vector2d;
+  yaw: number;
 };
 
 Konva.pixelRatio = Math.min(2, devicePixelRatio);
@@ -19,8 +21,9 @@ export default class WaypointsLayer {
     this.layer = this._setupLayer();
     this.selection = this._setupSelection();
 
-    this.waypoints = [{ type: 'point', position: { x: 5411.987486570282, y: 4993.894085699045 } }];
-    this._drawWaypoints();
+    this.nodes = new Map();
+    this.waypoints = [{ id: crypto.randomUUID(), position: { x: 10.097557575760732, y: -246.16730443097515 }, yaw: 0 }];
+    this._initWaypoints();
   }
 
   private _exp: Experience;
@@ -35,6 +38,8 @@ export default class WaypointsLayer {
     x: 0,
     y: 0,
   };
+
+  public nodes: Map<string, Konva.Group>;
 
   public waypoints: Waypoint[] = [];
 
@@ -96,84 +101,114 @@ export default class WaypointsLayer {
     return rect;
   }
 
-  private _drawWaypoints() {
-    if (!this.waypoints.length) return;
-
+  private _createWaypoint(waypoint: Waypoint) {
     const canvas = this.layer.getNativeCanvasElement();
+    const position = worldToPixel(waypoint.position.x, waypoint.position.y, this._exp.mapMeta);
 
-    for (const w of this.waypoints) {
-      const { position } = w;
+    const s = 128;
 
-      const group = new Konva.Group({
-        ...position,
-        name: 'waypoints',
-        draggable: true,
-        width: 64,
-        height: 64,
-      });
-      group.on('pointerdown', (e) => {
-        if (e.evt.button !== 2) e.cancelBubble = true;
-      });
-      group.on('pointerenter', () => {
-        canvas.style.cursor = 'move';
-      });
-      group.on('pointerleave', () => {
-        canvas.style.cursor = '';
-      });
-      group.on('dragmove', () => {
+    const group = new Konva.Group({
+      ...position,
+      id: waypoint.id,
+      name: 'waypoints',
+      draggable: true,
+      width: s,
+      height: s,
+    });
+    group.on('pointerdown', (e) => {
+      if (e.evt.button !== 2) e.cancelBubble = true;
+    });
+    group.on('pointerenter', () => {
+      canvas.style.cursor = 'move';
+    });
+    group.on('pointerleave', () => {
+      canvas.style.cursor = '';
+    });
+
+    group.on('dragmove', () => {
+      this.layer.batchDraw();
+    });
+    group.on('dragend', (e) => {
+      const currPosition = e.target.position();
+      const nextPosition = pixelToWorld(currPosition.x, currPosition.y, this._exp.mapMeta);
+
+      if (this._isInRange(nextPosition, group.id())) {
+        group.setPosition(worldToPixel(waypoint.position.x, waypoint.position.y, this._exp.mapMeta));
         this.layer.batchDraw();
-      });
-      group.on('dragend', (e) => {
-        toast.info(`Position ${JSON.stringify(e.target.position())}`);
-      });
 
-      const rect = new Konva.Rect({
-        name: 'background',
-        width: 64,
-        height: 64,
-        x: -32,
-        y: -32,
-        fill: 'transparent',
-        stroke: 'oklch(90.1% 0.058 230.902)',
-        strokeScaleEnabled: false,
-        strokeEnabled: false,
-        strokeWidth: 1,
-        shadowEnabled: false,
-        draggable: false,
-      });
+        toast.error('Waypoints must be at least 2 meters apart');
+        return;
+      }
 
-      const dot_bg = new Konva.Circle({
-        radius: 8,
-        fill: 'oklch(68.5% 0.169 237.323 / 20%)',
-      });
+      waypoint.position = nextPosition;
+    });
 
-      const dot = new Konva.Circle({
-        radius: 4,
-        strokeWidth: 2,
-        strokeScaleEnabled: true,
-        stroke: 'white',
-        fill: 'oklch(68.5% 0.169 237.323)',
-      });
+    const rect = new Konva.Rect({
+      name: 'background',
+      width: s,
+      height: s,
+      x: -s / 2,
+      y: -s / 2,
+      fill: 'transparent',
+      stroke: 'oklch(90.1% 0.058 230.902)',
+      strokeScaleEnabled: false,
+      strokeEnabled: false,
+      strokeWidth: 1,
+      shadowEnabled: false,
+      draggable: false,
+    });
 
-      const line = new Konva.Line({
-        stroke: 'oklch(68.5% 0.169 237.323)',
-        strokeWidth: 1,
-        points: [0, 0, 0, -20],
-      });
+    const dot_bg = new Konva.Circle({
+      radius: 8,
+      fill: 'oklch(68.5% 0.169 237.323 / 20%)',
+    });
 
-      const circle = new Konva.Circle({
-        x: 0,
-        y: -18 + -18,
-        radius: 16,
-        strokeWidth: 14,
-        fille: 'white',
-        stroke: 'oklch(68.5% 0.169 237.323)',
-      });
+    const dot = new Konva.Circle({
+      radius: 4,
+      strokeWidth: 2,
+      strokeScaleEnabled: true,
+      stroke: 'white',
+      fill: 'oklch(68.5% 0.169 237.323)',
+    });
 
-      group.add(rect, dot_bg, dot, line, circle);
+    const line = new Konva.Line({
+      stroke: 'oklch(68.5% 0.169 237.323)',
+      strokeWidth: 2,
+      points: [0, 0, 0, -20],
+    });
 
-      this.layer.add(group);
+    const circle = new Konva.Circle({
+      x: 0,
+      y: -18 + -18,
+      radius: 16,
+      strokeWidth: 8,
+      fill: 'white',
+      stroke: 'oklch(68.5% 0.169 237.323)',
+    });
+
+    group.add(rect, dot_bg, dot, line, circle);
+
+    this.layer.add(group);
+    this.nodes.set(waypoint.id, group);
+
+    return group;
+  }
+
+  private _initWaypoints() {
+    for (const w of this.waypoints) {
+      this._createWaypoint(w);
     }
+
+    this.layer.batchDraw();
+  }
+
+  private _isInRange(position: Konva.Vector2d, _id?: string) {
+    const minDistance = 2;
+
+    return this.waypoints.some(({ position: target, id }) => {
+      if (id === _id) return false;
+      return Math.hypot(position.x - target.x, position.y - target.y) < minDistance;
+    });
   }
 
   public updateTrasnform() {
@@ -205,22 +240,22 @@ export default class WaypointsLayer {
 
     // Intersect with scene
     const bbox = this.selection.getClientRect({ relativeTo: this.stage, skipStroke: true });
+    const currentSelected: Konva.Node[] = [];
 
-    let currentSelected: Konva.Node[] = [];
     if (bbox.width >= 3 && bbox.height >= 3) {
-      currentSelected = this.layer.find('.waypoints').filter((node) => {
+      for (const node of this.nodes.values()) {
         if (!node.isVisible()) return false;
         const bound = node.getClientRect({
           relativeTo: this.stage,
           skipStroke: true,
           skipShadow: true,
         });
-        return Konva.Util.haveIntersection(bbox, bound);
-      });
+
+        if (Konva.Util.haveIntersection(bbox, bound)) currentSelected.push(node);
+      }
     }
 
     this.setSelected(currentSelected);
-
     this.layer.draw();
   }
 
@@ -249,6 +284,28 @@ export default class WaypointsLayer {
     });
     this.selectionCoord = null;
     this.layer.draw();
+  }
+
+  public addWaypoint() {
+    const pointer = this.layer.getRelativePointerPosition();
+    if (!pointer) return;
+
+    const position = pixelToWorld(pointer.x, pointer.y, this._exp.mapMeta);
+
+    if (this._isInRange(position)) {
+      toast.error('Already has a waypoint in range');
+      return;
+    }
+
+    const waypoint: Waypoint = {
+      id: crypto.randomUUID(),
+      position,
+      yaw: 0,
+    };
+
+    this._createWaypoint(waypoint);
+    this.waypoints.push(waypoint);
+    this.layer.batchDraw();
   }
 
   public resize = () => {
