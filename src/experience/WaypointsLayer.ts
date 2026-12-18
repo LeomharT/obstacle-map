@@ -24,12 +24,16 @@ export default class WaypointsLayer {
     this.selection = this._setupSelection();
     this.lines = this._setupLines();
 
+    this.draft = this._initDraft();
+
     this.nodes = new Map();
     this.waypoints = [{ id: crypto.randomUUID(), position: { x: 10.097557575760732, y: -246.16730443097515 }, yaw: 0 }];
     this._initWaypoints();
   }
 
   private _exp: Experience;
+
+  public draft: Konva.Group;
 
   public container: HTMLDivElement;
 
@@ -243,10 +247,52 @@ export default class WaypointsLayer {
       fill: 'oklch(68.5% 0.169 237.323)',
       wrap: 'none',
     });
-
     statusGroup.add(circle, status);
 
-    group.add(rect, dot_bg, dot, stem, statusGroup);
+    const arrow = new Konva.Arrow({
+      x: 0,
+      y: 0,
+      points: [0, 0, 64, 0],
+      strokeWidth: 2,
+      strokeScaleEnabled: true,
+      pointerLength: 6,
+      pointerWidth: 6,
+      hitStrokeWidth: 16,
+      stroke: 'oklch(68.5% 0.169 237.323)',
+      fill: 'oklch(68.5% 0.169 237.323)',
+      rotation: waypoint.yaw * (180 / Math.PI),
+    });
+
+    arrow.on('mousedown touchstart', (e) => {
+      e.cancelBubble = true;
+    });
+
+    arrow.on('pointerdown', (e) => {
+      if (e.evt.button !== 0) return;
+
+      e.cancelBubble = true;
+      arrow.setPointerCapture(e.pointerId);
+    });
+
+    arrow.on('pointermove', (e) => {
+      if (!arrow.hasPointerCapture(e.pointerId)) return;
+
+      // Use group relative position not layer
+      const pointer = group.getRelativePointerPosition();
+      if (!pointer) return;
+
+      const { x, y } = pointer;
+
+      // Already local position
+      const yaw = Math.atan2(y, x);
+
+      arrow.rotation(yaw * (180 / Math.PI));
+      waypoint.yaw = yaw;
+
+      this.layer.batchDraw();
+    });
+
+    group.add(rect, dot_bg, dot, stem, statusGroup, arrow);
 
     this.layer.add(group);
     this.nodes.set(waypoint.id, group);
@@ -268,6 +314,12 @@ export default class WaypointsLayer {
       if (id === _id) return false;
       return Math.hypot(position.x - target.x, position.y - target.y) < WaypointsLayer.MIN_DISTANCE;
     });
+  }
+
+  private _initDraft() {
+    const group = new Konva.Group();
+    this.layer.add(group);
+    return group;
   }
 
   public updateTrasnform() {

@@ -61,7 +61,7 @@ export default class ObstaclesLayer {
   private _drawObstacles() {
     if (!this._pixels || !this._imageData) return;
 
-    console.time('render');
+    console.time('Render obstracles');
 
     const { width, height } = this._exp.mapMeta;
 
@@ -87,7 +87,7 @@ export default class ObstaclesLayer {
 
     this.ctx.putImageData(this._imageData, 0, 0);
 
-    console.timeEnd('render');
+    console.timeEnd('Render obstracles');
   }
 
   public updateTransform() {
