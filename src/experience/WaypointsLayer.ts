@@ -258,6 +258,8 @@ export default class WaypointsLayer {
       pointerLength: 6,
       pointerWidth: 6,
       hitStrokeWidth: 16,
+      dashEnabled: true,
+      dash: [6, 3],
       stroke: 'oklch(68.5% 0.169 237.323)',
       fill: 'oklch(68.5% 0.169 237.323)',
       rotation: waypoint.yaw * (180 / Math.PI),
