@@ -23,6 +23,7 @@ export default class WaypointsLayer {
     this.layer = this._setupLayer();
     this.selection = this._setupSelection();
     this.lines = this._setupLines();
+    this.arrow = this._setupArrow();
 
     this.draft = this._initDraft();
 
@@ -57,6 +58,8 @@ export default class WaypointsLayer {
   public selection: Konva.Rect;
 
   public lines: Konva.Line;
+
+  public arrow: Konva.Arrow;
 
   private _setupContainer() {
     const container = document.createElement('div');
@@ -128,7 +131,60 @@ export default class WaypointsLayer {
     return line;
   }
 
-  private updateConnection() {
+  private _setupArrow() {
+    const arrow = new Konva.Arrow({
+      x: 0,
+      y: 0,
+      points: [0, 0, 64, 0],
+      strokeWidth: 2,
+      strokeScaleEnabled: true,
+      pointerLength: 6,
+      pointerWidth: 6,
+      hitStrokeWidth: 16,
+      dashEnabled: true,
+      dash: [6, 3],
+      stroke: 'oklch(68.5% 0.169 237.323)',
+      fill: 'oklch(68.5% 0.169 237.323)',
+      rotation: 0,
+    });
+
+    arrow.on('mousedown touchstart', (e) => {
+      e.cancelBubble = true;
+    });
+
+    arrow.on('pointerdown', (e) => {
+      if (e.evt.button !== 0) return;
+
+      e.cancelBubble = true;
+      arrow.setPointerCapture(e.pointerId);
+    });
+
+    arrow.on('pointermove', (e) => {
+      if (!arrow.hasPointerCapture(e.pointerId)) return;
+
+      const group = arrow.getParent();
+      const waypoint = this.waypoints.at(-1);
+      if (!group || !waypoint) return;
+
+      // Use group relative position not layer
+      const pointer = group.getRelativePointerPosition();
+      if (!pointer) return;
+
+      const { x, y } = pointer;
+
+      // Already local position
+      const yaw = Math.atan2(y, x);
+
+      arrow.rotation(yaw * (180 / Math.PI));
+      waypoint.yaw = yaw;
+
+      this.layer.batchDraw();
+    });
+
+    return arrow;
+  }
+
+  private _updateConnection() {
     const points: number[] = [];
 
     for (const w of this.waypoints) {
@@ -140,6 +196,21 @@ export default class WaypointsLayer {
 
     this.lines.setAttrs({ points });
     this.layer.batchDraw();
+  }
+
+  private _updateArrow() {
+    const last = this.waypoints.at(-1);
+    const group = last && this.nodes.get(last.id);
+
+    if (!group) {
+      this.arrow.remove();
+      return;
+    }
+
+    if (this.arrow.getParent() === group) return;
+
+    this.arrow.moveTo(group);
+    this.arrow.rotation(last.yaw * (180 / Math.PI));
   }
 
   private _createWaypoint(waypoint: Waypoint) {
@@ -167,7 +238,7 @@ export default class WaypointsLayer {
     });
 
     group.on('dragmove', () => {
-      this.updateConnection();
+      this._updateConnection();
     });
     group.on('dragend', (e) => {
       const currPosition = e.target.position();
@@ -175,7 +246,7 @@ export default class WaypointsLayer {
 
       if (this._isInRange(nextPosition, group.id())) {
         group.setPosition(worldToPixel(waypoint.position.x, waypoint.position.y, this._exp.mapMeta));
-        this.updateConnection();
+        this._updateConnection();
 
         toast.error(`Waypoints must be at least ${WaypointsLayer.MIN_DISTANCE} meters apart`);
         return;
@@ -249,52 +320,7 @@ export default class WaypointsLayer {
     });
     statusGroup.add(circle, status);
 
-    const arrow = new Konva.Arrow({
-      x: 0,
-      y: 0,
-      points: [0, 0, 64, 0],
-      strokeWidth: 2,
-      strokeScaleEnabled: true,
-      pointerLength: 6,
-      pointerWidth: 6,
-      hitStrokeWidth: 16,
-      dashEnabled: true,
-      dash: [6, 3],
-      stroke: 'oklch(68.5% 0.169 237.323)',
-      fill: 'oklch(68.5% 0.169 237.323)',
-      rotation: waypoint.yaw * (180 / Math.PI),
-    });
-
-    arrow.on('mousedown touchstart', (e) => {
-      e.cancelBubble = true;
-    });
-
-    arrow.on('pointerdown', (e) => {
-      if (e.evt.button !== 0) return;
-
-      e.cancelBubble = true;
-      arrow.setPointerCapture(e.pointerId);
-    });
-
-    arrow.on('pointermove', (e) => {
-      if (!arrow.hasPointerCapture(e.pointerId)) return;
-
-      // Use group relative position not layer
-      const pointer = group.getRelativePointerPosition();
-      if (!pointer) return;
-
-      const { x, y } = pointer;
-
-      // Already local position
-      const yaw = Math.atan2(y, x);
-
-      arrow.rotation(yaw * (180 / Math.PI));
-      waypoint.yaw = yaw;
-
-      this.layer.batchDraw();
-    });
-
-    group.add(rect, dot_bg, dot, stem, statusGroup, arrow);
+    group.add(rect, dot_bg, dot, stem, statusGroup);
 
     this.layer.add(group);
     this.nodes.set(waypoint.id, group);
@@ -307,7 +333,9 @@ export default class WaypointsLayer {
       this._createWaypoint(w);
     }
 
-    this.updateConnection();
+    this._updateConnection();
+    this._updateArrow();
+
     this.layer.batchDraw();
   }
 
@@ -422,8 +450,11 @@ export default class WaypointsLayer {
     };
 
     this.waypoints.push(waypoint);
+
     this._createWaypoint(waypoint);
-    this.updateConnection();
+    this._updateConnection();
+    this._updateArrow();
+
     this.layer.batchDraw();
   }
 
