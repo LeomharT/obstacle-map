@@ -199,7 +199,6 @@ export default class Experience {
 
       if (this.mode === 'route' && e.evt.button === 0) {
         waypoints.addWaypoint();
-        return;
       }
 
       if (e.target.draggable() && e.evt.button !== 2) return;
@@ -237,6 +236,13 @@ export default class Experience {
       const leftClick = (e.evt.buttons & 1) === 1;
       const rightClick = (e.evt.buttons & 2) === 2;
 
+      // Adjust initial heading
+      if (this.mode === 'route' && leftClick && !rightClick) {
+        this.waypoints.updateYaw();
+        return;
+      }
+
+      // Selection
       if (this.mode === 'selection' && leftClick) {
         this.waypoints.updateSelection();
         return;

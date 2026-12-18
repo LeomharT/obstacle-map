@@ -162,23 +162,7 @@ export default class WaypointsLayer {
     arrow.on('pointermove', (e) => {
       if (!arrow.hasPointerCapture(e.pointerId)) return;
 
-      const group = arrow.getParent();
-      const waypoint = this.waypoints.at(-1);
-      if (!group || !waypoint) return;
-
-      // Use group relative position not layer
-      const pointer = group.getRelativePointerPosition();
-      if (!pointer) return;
-
-      const { x, y } = pointer;
-
-      // Already local position
-      const yaw = Math.atan2(y, x);
-
-      arrow.rotation(yaw * (180 / Math.PI));
-      waypoint.yaw = yaw;
-
-      this.layer.batchDraw();
+      this.updateYaw();
     });
 
     return arrow;
@@ -454,6 +438,26 @@ export default class WaypointsLayer {
     this._createWaypoint(waypoint);
     this._updateConnection();
     this._updateArrow();
+
+    this.layer.batchDraw();
+  }
+
+  public updateYaw() {
+    const group = this.arrow.getParent();
+    const waypoint = this.waypoints.at(-1);
+    if (!group || !waypoint) return;
+
+    // Use group relative position not layer
+    const pointer = group.getRelativePointerPosition();
+    if (!pointer) return;
+
+    const { x, y } = pointer;
+
+    // Already local position
+    const yaw = Math.atan2(y, x);
+
+    this.arrow.rotation(yaw * (180 / Math.PI));
+    waypoint.yaw = yaw;
 
     this.layer.batchDraw();
   }
