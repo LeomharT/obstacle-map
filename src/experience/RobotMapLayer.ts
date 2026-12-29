@@ -1,6 +1,6 @@
 import type { FolderApi } from 'tweakpane';
 import type Experience from '.';
-import pathData from '../assets/json/jiaoyegongyuan091101.path.json' with { type: 'json' };
+import pathData from '../assets/json/guiwangmain.path.json' with { type: 'json' };
 import { worldToPixel } from './utils/map';
 
 const ROBOT_HEADING_PATH =

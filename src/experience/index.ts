@@ -33,7 +33,7 @@ export default class Experience {
     this.background = new BackgroundLayer(this);
     this.waypoints = this._setupWaypointsLayer();
 
-    this.element.append(this.obstacles.canvas);
+    // this.element.append(this.obstacles.canvas);
     this.element.append(this.waypoints.container);
     this.element.append(this.robotMap.canvas);
   }
@@ -73,10 +73,10 @@ export default class Experience {
 
   // prettier-ignore
   public mapMeta: MapMeta = {
-    width     : 7865,
-    height    : 6498,
-    origin    : [-260.50182054114464, -321.37260119889703, 0],
-    resolution: 0.0500000007,
+    width     : 32034,
+    height    : 9915,
+    origin    : [-162.20000000000002, -44.6, 0.0],
+    resolution: 0.0500000000,
   };
 
   public pane: Pane & { fpsGraph: FPSGraph };
@@ -319,6 +319,7 @@ export default class Experience {
     this.mode = mode;
   };
 
+  // Performance testing only
   public render = () => {
     this.pane.fpsGraph.begin();
 
