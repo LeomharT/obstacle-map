@@ -150,7 +150,7 @@ export default class RobotMapLayer {
     // Robot size
     ctx.save();
 
-    const radius = 18 / this._exp.transform.scale;
+    const radius = 16 / this._exp.transform.scale;
 
     ctx.fillStyle = 'oklch(86.9% 0.022 252.894)';
     ctx.strokeStyle = 'oklch(37.2% 0.044 257.287)';
