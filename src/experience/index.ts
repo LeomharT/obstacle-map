@@ -33,7 +33,7 @@ export default class Experience {
     this.background = new BackgroundLayer(this);
     this.waypoints = this._setupWaypointsLayer();
 
-    // this.element.append(this.obstacles.canvas);
+    this.element.append(this.obstacles.canvas);
     this.element.append(this.waypoints.container);
     this.element.append(this.robotMap.canvas);
   }
@@ -331,8 +331,9 @@ export default class Experience {
 
   public updateViewport() {
     this.background.updateTrasnform();
-    this.obstacles.updateTransform();
-    this.waypoints.updateTrasnform();
+    this.waypoints.updateTransform();
+
+    this.obstacles.render();
     this.robotMap.render();
   }
 

@@ -41,9 +41,9 @@ export default class RobotMapLayer {
     shadowBlur   : 26,
     shadowOffsetX: 0,
     shadowOffsetY: 18,
-    x            : 5130,
-    y            : 5015,
-    yaw          : 0,
+    x            : 4527,
+    y            : 8257,
+    yaw          : -0.76,
     trajectory   : true,
   };
 
@@ -120,6 +120,7 @@ export default class RobotMapLayer {
     const { sizes, transform } = this._exp;
 
     const scale = sizes.pixelRatio * transform.scale;
+    const k = 1 / transform.scale;
 
     ctx.save();
 
@@ -129,15 +130,18 @@ export default class RobotMapLayer {
     ctx.translate(x, y);
 
     // SafetyDistance
+    const safetyMeters = 1.5;
+    const safetyRadius = safetyMeters / this._exp.mapMeta.resolution;
+
     ctx.save();
 
-    ctx.lineWidth = 1;
-    ctx.setLineDash([8, 4]);
+    ctx.lineWidth = k;
+    ctx.setLineDash([8 * k, 4 * k]);
     ctx.fillStyle = 'oklch(96.8% 0.007 247.896 / 80%)';
     ctx.strokeStyle = 'oklch(37.2% 0.044 257.287)';
 
     ctx.beginPath();
-    ctx.arc(0, 0, 50, 0, Math.PI * 2);
+    ctx.arc(0, 0, safetyRadius, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
@@ -146,15 +150,15 @@ export default class RobotMapLayer {
     // Robot size
     ctx.save();
 
-    const radius = 18;
+    const radius = 18 / this._exp.transform.scale;
 
     ctx.fillStyle = 'oklch(86.9% 0.022 252.894)';
     ctx.strokeStyle = 'oklch(37.2% 0.044 257.287)';
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2 / this._exp.transform.scale;
     ctx.shadowColor = this.robot.shadowColor;
-    ctx.shadowBlur = this.robot.shadowBlur * scale;
-    ctx.shadowOffsetX = this.robot.shadowOffsetX * scale;
-    ctx.shadowOffsetY = this.robot.shadowOffsetY * scale;
+    ctx.shadowBlur = this.robot.shadowBlur * sizes.pixelRatio;
+    ctx.shadowOffsetX = this.robot.shadowOffsetX * sizes.pixelRatio;
+    ctx.shadowOffsetY = this.robot.shadowOffsetY * sizes.pixelRatio;
 
     ctx.beginPath();
     ctx.arc(0, 0, radius, 0, Math.PI * 2);
@@ -172,6 +176,7 @@ export default class RobotMapLayer {
     const dy = 26;
 
     ctx.rotate(theta);
+    ctx.scale(k, k);
     ctx.translate(-dx / 2, -dy / 2);
     ctx.fillStyle = 'oklch(55.4% 0.046 257.417)';
     ctx.strokeStyle = 'oklch(12.9% 0.042 264.695)';

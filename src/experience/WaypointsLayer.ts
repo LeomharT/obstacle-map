@@ -336,7 +336,7 @@ export default class WaypointsLayer {
     return group;
   }
 
-  public updateTrasnform() {
+  public updateTransform() {
     this.layer.setAttrs({
       x: this._exp.transform.x,
       y: this._exp.transform.y,
