@@ -34,16 +34,17 @@ export default class LethalLayer {
   private _setupCanvas() {
     const { width, height, pixelRatio } = this._exp.sizes;
 
-    const canvas                       = document.createElement('canvas');
-          canvas.id                    = 'obstacles-layer';
-          canvas.width                 = width * pixelRatio;
-          canvas.height                = height * pixelRatio;
-          canvas.style.position        = 'absolute';
-          canvas.style.left            = '0';
-          canvas.style.top             = '0';
-          canvas.style.pointerEvents   = 'none';
-          canvas.style.width           = width + 'px';
-          canvas.style.height          = height + 'px';
+    const canvas                      = document.createElement('canvas');
+          canvas.id                   = 'obstacles-layer';
+          canvas.width                = width * pixelRatio;
+          canvas.height               = height * pixelRatio;
+          canvas.style.position       = 'absolute';
+          canvas.style.left           = '0';
+          canvas.style.top            = '0';
+          canvas.style.pointerEvents  = 'none';
+          canvas.style.width          = width + 'px';
+          canvas.style.height         = height + 'px';
+          canvas.style.imageRendering = 'pixelated';
 
     return canvas;
   }
@@ -69,8 +70,7 @@ export default class LethalLayer {
     const { width, height } = this._exp.mapMeta;
 
     this.ctx.fillStyle = LethalLayer.COLOR;
-
-    console.log(scale);
+    this.ctx.imageSmoothingEnabled = false;
 
     for (let i = 0; i < this._cells.lethal.length; i++) {
       const cell = this._cells.lethal[i];
