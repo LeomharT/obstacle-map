@@ -13,6 +13,8 @@ export default class LethalLayer {
 
     this.canvas = this._setupCanvas();
     this.ctx = this.canvas.getContext('2d') as CanvasRenderingContext2D;
+
+    this._drawn = new Set();
   }
 
   private _exp: Experience;
@@ -25,6 +27,8 @@ export default class LethalLayer {
     // blocked: point_blocked,
     lethal: point_lethal,
   };
+
+  private _drawn: Set<number>;
 
   // prettier-ignore
   private _setupCanvas() {
@@ -56,14 +60,17 @@ export default class LethalLayer {
   private _drawLethalObstacles() {
     this.ctx.save();
 
-    const dpr = this._exp.sizes.pixelRatio;
-    const { scale, x, y } = this._exp.transform;
+    const scale = this._exp.sizes.pixelRatio * this._exp.transform.scale;
 
-    this.ctx.setTransform(scale * dpr, 0, 0, scale * dpr, x * dpr, y * dpr);
+    const { x, y } = this._exp.transform;
+
+    this.ctx.setTransform(scale, 0, 0, scale, x * this._exp.sizes.pixelRatio, y * this._exp.sizes.pixelRatio);
 
     const { width, height } = this._exp.mapMeta;
 
     this.ctx.fillStyle = LethalLayer.COLOR;
+
+    console.log(scale);
 
     for (let i = 0; i < this._cells.lethal.length; i++) {
       const cell = this._cells.lethal[i];
