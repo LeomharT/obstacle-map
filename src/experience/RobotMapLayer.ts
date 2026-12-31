@@ -42,7 +42,7 @@ export default class RobotMapLayer {
     shadowOffsetY: 18,
     x: 47,
     y: 18,
-    yaw: -0.76,
+    yaw: 1,
     trajectory: true,
     width: 2,
     height: 3,
