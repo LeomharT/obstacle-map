@@ -16,7 +16,7 @@ export default class RobotMapLayer {
     this.canvas = this._setupCanvas();
     this.ctx = this.canvas.getContext('2d') as CanvasRenderingContext2D;
 
-    this._trajectoryPath = this._setupTrajectory();
+    this._mappingTrajectoryPath = this._setupTrajectory();
     this._anchor = this._setupAnchor();
   }
 
@@ -28,23 +28,24 @@ export default class RobotMapLayer {
 
   public ctx: CanvasRenderingContext2D;
 
-  private _trajectoryPath: Path2D;
+  private _mappingTrajectoryPath: Path2D;
 
   private _anchor: {
     start: { x: number; y: number };
     end: { x: number; y: number };
   };
 
-  // prettier-ignore
   public robot = {
-    shadowColor  : 'oklch(92.9% 0.013 255.508)',
-    shadowBlur   : 26,
+    shadowColor: 'oklch(92.9% 0.013 255.508)',
+    shadowBlur: 26,
     shadowOffsetX: 0,
     shadowOffsetY: 18,
-    x            : 4527,
-    y            : 8257,
-    yaw          : -0.76,
-    trajectory   : true,
+    x: 47,
+    y: 18,
+    yaw: -0.76,
+    trajectory: true,
+    width: 2,
+    height: 3,
   };
 
   // prettier-ignore
@@ -65,10 +66,23 @@ export default class RobotMapLayer {
     gui.addBinding(this.robot, 'shadowBlur', { step: 1, min: 0, max: 100 }).on('change', this.render);
     gui.addBinding(this.robot, 'shadowOffsetX', { step: 1, min: 0, max: 100 }).on('change', this.render);
     gui.addBinding(this.robot, 'shadowOffsetY', { step: 1, min: 0, max: 100 }).on('change', this.render);
-    gui.addBinding(this.robot, 'x', { step: 1, min: 0, max: mapMeta.width }).on('change', this.render);
-    gui.addBinding(this.robot, 'y', { step: 1, min: 0, max: mapMeta.height }).on('change', this.render);
     gui.addBinding(this.robot, 'yaw', { step: 0.01, min: -Math.PI, max: Math.PI }).on('change', this.render);
     gui.addBinding(this.robot, 'trajectory').on('change', this.render);
+
+    gui
+      .addBinding(this.robot, 'x', {
+        step: 1,
+        min: mapMeta.origin[0],
+        max: mapMeta.origin[0] + mapMeta.width * mapMeta.resolution,
+      })
+      .on('change', this.render);
+    gui
+      .addBinding(this.robot, 'y', {
+        step: 1,
+        min: mapMeta.origin[1],
+        max: mapMeta.origin[1] + mapMeta.height * mapMeta.resolution,
+      })
+      .on('change', this.render);
 
     return gui;
   }
@@ -115,9 +129,12 @@ export default class RobotMapLayer {
     this.ctx.restore();
   }
 
-  private _drawRobot(x: number, y: number, theta: number = 0) {
+  private _drawRobot() {
     const ctx = this.ctx;
     const { sizes, transform } = this._exp;
+
+    const { x, y } = worldToPixel(this.robot.x, this.robot.y, this._exp.mapMeta);
+    const theta = -this.robot.yaw;
 
     const scale = sizes.pixelRatio * transform.scale;
     const k = 1 / transform.scale;
@@ -129,7 +146,7 @@ export default class RobotMapLayer {
     // Translate to map position
     ctx.translate(x, y);
 
-    // SafetyDistance
+    // Convert the safety radius from meters to map pixels
     const safetyMeters = 1.5;
     const safetyRadius = safetyMeters / this._exp.mapMeta.resolution;
 
@@ -187,7 +204,7 @@ export default class RobotMapLayer {
     ctx.restore();
   }
 
-  private _drawTrajectory() {
+  private _drawMappingTrajectory() {
     const scale = this._exp.transform.scale * this._exp.sizes.pixelRatio;
 
     this.ctx.save();
@@ -207,13 +224,13 @@ export default class RobotMapLayer {
     this.ctx.beginPath();
     this.ctx.strokeStyle = 'oklch(26.2% 0.051 172.552 / 20%)';
     this.ctx.lineWidth = 9;
-    this.ctx.stroke(this._trajectoryPath);
+    this.ctx.stroke(this._mappingTrajectoryPath);
 
     this.ctx.beginPath();
 
     this.ctx.strokeStyle = 'oklch(69.6% 0.17 162.48)';
     this.ctx.lineWidth = 3;
-    this.ctx.stroke(this._trajectoryPath);
+    this.ctx.stroke(this._mappingTrajectoryPath);
 
     this.ctx.restore();
   }
@@ -258,7 +275,7 @@ export default class RobotMapLayer {
 
     if (this.robot.trajectory) {
       // Draw trajectory
-      this._drawTrajectory();
+      this._drawMappingTrajectory();
 
       // Draw trajectory start\end point
       this._drawAnchor(this._anchor.start.x, this._anchor.start.y, 'oklch(69.6% 0.17 162.48)');
@@ -266,7 +283,7 @@ export default class RobotMapLayer {
     }
 
     // Draw robot
-    this._drawRobot(this.robot.x, this.robot.y, this.robot.yaw);
+    this._drawRobot();
   };
 
   public destory = () => {
